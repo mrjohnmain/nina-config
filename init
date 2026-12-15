@@ -17,18 +17,25 @@ fi
 
 link_config() {
     local source="$1" target="$2"
-    if [ -e "$target" ] && [ ! -L "$target" ]; then
-        echo "[NINA init] Refusing to replace existing non-symlink: $target" >&2
-        echo "Back it up and move it aside before reapplying managed links." >&2
-        exit 1
+    if [ -L "$target" ]; then
+        local current
+        current="$(readlink "$target")"
+        if [ "$current" = "$source" ]; then return; fi
+        rm "$target"
+    elif [ -e "$target" ]; then
+        if [ "${NINA_ALLOW_MANIFEST_REPLACE:-0}" != "1" ]; then
+            echo "[NINA init] Refusing to replace existing non-symlink: $target" >&2
+            echo "Back it up first, then rerun through nina init --existing." >&2
+            exit 1
+        fi
+        rm "$target"
     fi
-    ln -sfn "$source" "$target"
+    ln -s "$source" "$target"
 }
 
-# Composer/npm manifests are generated locally from the central templates. This
-# allows each site to retain additional packages and select its own NINA version.
-php nina-config/scripts/sync-manifests.php
-link_config nina-config/vite.config.js vite.config.js
+# Shared manifests and build configuration are authoritative in nina-config.
+# Lockfiles remain local to each site.
+php nina-config/scripts/sync-manifests.php --replace-existing
 link_config nina-config/compile compile
 link_config nina-config/publish publish
 

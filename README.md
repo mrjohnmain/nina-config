@@ -13,18 +13,15 @@ All sites should use the remote repository's default branch. Do not pin individu
 - `scripts/prepare-vite-entries.mjs` — generates stable NINA app/admin/panel entry points.
 - `scripts/copy-static-assets.mjs` — publishes site and NINA static assets.
 - `scripts/ensure-package-lock.mjs`, `scripts/normalize-package-lock.mjs` — maintain per-site npm lockfiles.
-- `scripts/sync-manifests.php` — generates local Composer/npm manifests from the shared definitions while preserving site-specific extra dependencies and the site's selected NINA package constraint.
+- `scripts/sync-manifests.php` — ensures the site root links its Composer/npm manifests and Vite config to this checkout.
 
 ## Site manifest model
 
-The root `composer.json` and `package.json` are generated local files, not symlinks. This is deliberate:
+The site-root `composer.json`, `package.json` and `vite.config.js` are relative symlinks into `nina-config/`. These files have one source of truth: this repository. Do not edit them from an individual site.
 
-- Each site can select its own `mrjohnmain/nina` release or development branch through `nina.json`.
-- Extra site-specific Composer and npm dependencies can be retained.
-- Shared dependency changes still originate in this repository and are applied by `nina update`.
-- Each site retains its own `composer.lock` and `package-lock.json`.
+Each site retains its own `composer.lock` and `package-lock.json`; Composer and npm resolve dependencies from the site root and write those lockfiles locally. Managed sites use `mrjohnmain/nina: dev-main`; per-site NINA version selection is not supported.
 
-Do not edit a site's generated root manifests as the durable source of configuration. Add shared dependency changes here; use `nina.json` for the site's NINA package constraint. A site's additional dependency requirements are retained in its local generated manifest when it is synchronised.
+Because the manifests are shared, add dependencies required by any managed site to the central manifests. Do not run `composer require` or `npm install <package>` from a managed site, as those commands may attempt to modify the shared symlink target. Make dependency changes in this repository, then run `nina update` in affected sites to refresh their local lockfiles.
 
 ## Frontend bundles
 
@@ -74,11 +71,11 @@ This repository is the source of truth for shared Composer and npm dependency de
 
 Each site keeps its own lockfiles. `compile` synchronises the npm lockfile when the shared dependency manifest changes, normalises obsolete NINA workspace entries, runs `npm ci`, builds the bundles and publishes static assets. Commit the resulting site `package-lock.json`.
 
-Composer dependency changes are applied by `nina update`, which compares the old and new generated site manifest and updates affected direct packages plus their dependency graph. Each site's NINA package constraint is read from `nina.json` and is not overwritten by a shared config update.
+Composer dependency changes are applied by `nina update`, which compares the old and new central manifest and updates affected direct packages plus their dependency graph. Each managed site uses `dev-main`; `nina.json` does not override this central policy.
 
 ## Managed checkout and setup
 
-The installer clones this repository as a normal Git checkout at `nina-config/`, not as a Git submodule. The site's `vite.config.js`, `compile` and `publish` entry points are symlinks into the checkout. The checkout is ignored by the site's Git repository and has its own Git history.
+The installer clones this repository as a normal Git checkout at `nina-config/`, not as a Git submodule. The site's `composer.json`, `package.json`, `vite.config.js`, `compile` and `publish` entry points are symlinks into the checkout. The checkout is ignored by the site's Git repository and has its own Git history.
 
 Run:
 
@@ -86,25 +83,11 @@ Run:
 nina init
 ```
 
-The init script generates the local manifests, creates managed links, installs Composer/npm dependencies and builds assets. It never runs database migrations. Run `php artisan migrate` explicitly when the database is ready.
+The init script creates the managed links, installs Composer/npm dependencies and builds assets. It never runs database migrations. Run `php artisan migrate` explicitly when the database is ready.
 
-## NINA package version selection
+## NINA package version
 
-The shared configuration version is not independently selected per site: all sites follow the remote default branch. The NINA Laravel package itself is selected per site in `nina.json`, for example:
-
-```json
-{
-    "schema": 1,
-    "package": {
-        "constraint": "dev-main"
-    },
-    "config": {
-        "policy": "remote-default-branch"
-    }
-}
-```
-
-Use `nina package set '^1.2'` or `nina package set 'dev-develop'` to change the site's package constraint. Commit `nina.json` and the resulting `composer.lock` together.
+All managed sites use `mrjohnmain/nina` from `dev-main`. Per-site package version selection is not supported. Run `nina update` to refresh the managed package and configuration.
 
 ## Database migrations
 
