@@ -3,6 +3,7 @@ import laravel from 'laravel-vite-plugin';
 import vue from '@vitejs/plugin-vue';
 import fs from 'node:fs';
 import path from 'node:path';
+import tailwindcss from '@tailwindcss/vite';
 
 const root = process.cwd();
 const ninaPackage = path.resolve(root, 'vendor/mrjohnmain/nina');
@@ -32,6 +33,7 @@ export default defineConfig({
         }),
         // For NINA's admin area
         vue(),
+        tailwindcss(),
     ],
 
     resolve: {
