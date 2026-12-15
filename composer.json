@@ -6,7 +6,7 @@
         "framework",
         "laravel"
     ],
-    "license": "Proprietary",
+    "license": "MIT",
     "require": {
         "php": "^8.3|^9.0",
         "anhskohbo/no-captcha": "^3.2",
