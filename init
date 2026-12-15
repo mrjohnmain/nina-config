@@ -10,7 +10,6 @@ if [ ! -f artisan ]; then
     echo "[NINA init] This directory is not a Laravel project (artisan not found)." >&2
     exit 1
 fi
-
 if [ ! -d "$CONFIG_DIR/.git" ] && [ ! -f "$CONFIG_DIR/.git" ]; then
     echo "[NINA init] nina-config must be a Git checkout in $CONFIG_DIR." >&2
     exit 1
@@ -20,39 +19,35 @@ link_config() {
     local source="$1" target="$2"
     if [ -e "$target" ] && [ ! -L "$target" ]; then
         echo "[NINA init] Refusing to replace existing non-symlink: $target" >&2
-        echo "Move it aside or remove it before initialising." >&2
+        echo "Back it up and move it aside before reapplying managed links." >&2
         exit 1
     fi
     ln -sfn "$source" "$target"
 }
 
-link_config nina-config/composer.json composer.json
-link_config nina-config/package.json package.json
+# Composer/npm manifests are generated locally from the central templates. This
+# allows each site to retain additional packages and select its own NINA version.
+php nina-config/scripts/sync-manifests.php
 link_config nina-config/vite.config.js vite.config.js
 link_config nina-config/compile compile
 link_config nina-config/publish publish
 
-# Use the shared ignore rules for a new project, but don't overwrite a site's
-# existing .gitignore on subsequent runs.
-if [ ! -f .gitignore ]; then
-    cp nina-config/gitignore .gitignore
-fi
-
-# Ignore the managed checkout itself; its tracked symlinks are ignored above.
-for pattern in '/nina-config/' 'composer.json' 'package.json' 'vite.config.js' 'compile' 'publish' 'composer.nina-dev.json' 'composer.nina-dev.lock'; do
+if [ ! -f .gitignore ]; then cp nina-config/gitignore .gitignore; fi
+for pattern in '/nina-config/' 'composer.json' 'package.json' 'vite.config.js' 'compile' 'publish' 'composer.nina-dev.json' 'composer.nina-dev.lock' '.nina-migration-backup-*/'; do
     grep -qxF "$pattern" .gitignore || printf '%s\n' "$pattern" >> .gitignore
 done
 
 git config core.fileMode false || true
 chmod +x compile publish
 
-if [ ! -f composer.lock ]; then
+if [ "${NINA_EXISTING_MIGRATION:-0}" = "1" ]; then
+    echo "[NINA init] Resolving dependencies for existing-site migration..."
+    composer update --with-all-dependencies --no-interaction --prefer-dist
+elif [ ! -f composer.lock ]; then
     echo "[NINA init] Resolving Composer dependencies for the first time..."
     composer update --no-interaction --prefer-dist
 else
     composer install --no-interaction --prefer-dist
 fi
-
 ./compile
-
 printf '\n[NINA init] NINA site initialisation completed.\n'

@@ -71,3 +71,6 @@ Thumbs.db
 
 # Managed NINA configuration checkout (not a Git submodule)
 /nina-config/
+
+# NINA migration backups (keep until migration is verified)
+.nina-migration-backup-*/

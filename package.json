@@ -38,7 +38,7 @@
         "laravel-vite-plugin": "^3.2.0",
         "sass": "^1.108.1",
         "vite": "^8.3.8",
-        "tailwindcss": "^4.3.5",
-        "@tailwindcss/vite": "^4.3.5"
+        "tailwindcss": "^4.1.18",
+        "@tailwindcss/vite": "^4.1.18"
     }
 }

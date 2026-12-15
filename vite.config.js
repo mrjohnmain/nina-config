@@ -1,9 +1,9 @@
 import { defineConfig } from 'vite';
 import laravel from 'laravel-vite-plugin';
 import vue from '@vitejs/plugin-vue';
+import tailwindcss from '@tailwindcss/vite';
 import fs from 'node:fs';
 import path from 'node:path';
-import tailwindcss from '@tailwindcss/vite';
 
 const root = process.cwd();
 const ninaPackage = path.resolve(root, 'vendor/mrjohnmain/nina');

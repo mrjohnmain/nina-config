@@ -1,7 +1,7 @@
 {
-    "name": "mrjohnmain/nina-driven",
+    "name": "mrjohnmain/nina-config",
     "type": "project",
-    "description": "NINA Driven Site",
+    "description": "NINA Driven Site Configuration Scripts",
     "keywords": [
         "framework",
         "laravel"
@@ -27,12 +27,12 @@
             "url": "git@github.com:mrjohnmain/nina.git"
         },
         {
-            "type": "git",
-            "url": "https://github.com/mrjohnmain/tools.git"
+            "type": "vcs",
+            "url": "git@github.com:mrjohnmain/tools.git"
         },
         {
-            "type": "git",
-            "url": "https://github.com/mrjohnmain/html.git"
+            "type": "vcs",
+            "url": "git@github.com:mrjohnmain/html.git"
         }
     ],
     "config": {
@@ -53,7 +53,6 @@
             "App\\": "app/"
         },
         "classmap": [
-            "database/seeders",
             "database/factories"
         ]
     },
