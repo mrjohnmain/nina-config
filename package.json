@@ -1,0 +1,42 @@
+{
+    "name": "nina-driven-site",
+    "private": true,
+    "type": "module",
+    "engines": {
+        "node": ">=22.12.0"
+    },
+    "scripts": {
+        "prepare:entries": "node nina-config/scripts/prepare-vite-entries.mjs",
+        "dev": "umask 0002 && npm run prepare:entries && node nina-config/scripts/copy-static-assets.mjs && vite",
+        "build": "umask 0002 && npm run prepare:entries && vite build && node nina-config/scripts/copy-static-assets.mjs",
+        "watch": "umask 0002 && npm run prepare:entries && node nina-config/scripts/copy-static-assets.mjs && vite build --watch",
+        "preview": "vite preview"
+    },
+    "dependencies": {
+        "@fortawesome/fontawesome-free": "^7.3.1",
+        "@fullcalendar/google-calendar": "^7.1.4",
+        "@inertiajs/vue3": "^3.11.0",
+        "@popperjs/core": "^2.11.8",
+        "autosize": "^6.0.1",
+        "bootstrap": "^5.3.8",
+        "core-js": "^3.45.1",
+        "dayjs": "^1.11.23",
+        "flatpickr": "^4.6.13",
+        "fullcalendar": "7.1.4",
+        "jqcloud2": "^2.0.3",
+        "jquery": "^3.7.1",
+        "jquery-ui": "^1.14.2",
+        "jquery-zoom": "^1.7.21",
+        "pnotify": "^4.0.1",
+        "temporal-polyfill": "^1.0.6",
+        "tinymce": "^8.10.1",
+        "tom-select": "^2.6.2",
+        "vue": "^3.5.47"
+    },
+    "devDependencies": {
+        "@vitejs/plugin-vue": "^6.1.1",
+        "laravel-vite-plugin": "^3.2.0",
+        "sass": "^1.108.1",
+        "vite": "^8.3.8"
+    }
+}

@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+set -euo pipefail
+umask 0002
+
+CALLER_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+if [ -f "$CALLER_DIR/artisan" ]; then
+    ROOT_DIR="$CALLER_DIR"
+else
+    ROOT_DIR="$(cd "$CALLER_DIR/.." && pwd)"
+fi
+cd "$ROOT_DIR"
+
+# Sites inherit NINA's config and translations, and a forced publish would overwrite the
+# site's own config/nina.php. Migrations load from the package.
+./compile

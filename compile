@@ -1,0 +1,33 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+umask 0002
+
+CALLER_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+if [ -f "$CALLER_DIR/artisan" ]; then
+    ROOT_DIR="$CALLER_DIR"
+else
+    ROOT_DIR="$(cd "$CALLER_DIR/.." && pwd)"
+fi
+cd "$ROOT_DIR"
+
+run_step() {
+    local description="$1"
+    shift
+
+    printf '\n[NINA compile] START: %s\n' "$description"
+
+    if "$@"; then
+        printf '[NINA compile] SUCCESS: %s\n' "$description"
+    else
+        local status=$?
+        printf >&2 '[NINA compile] FAILED: %s (exit code %s)\n' "$description" "$status"
+        exit "$status"
+    fi
+}
+
+run_step "Synchronize npm lockfile with shared package manifest" node nina-config/scripts/ensure-package-lock.mjs
+run_step "Remove obsolete npm workspace lock entries" node nina-config/scripts/normalize-package-lock.mjs
+run_step "Install locked npm dependencies" npm ci
+run_step "Compile and publish local/NINA frontend assets" npm run build
+
+printf '\n[NINA compile] All stages completed successfully.\n'

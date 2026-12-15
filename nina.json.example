@@ -1,0 +1,21 @@
+{
+    "parameters": {
+        "post": {
+            "price": {
+                "name": "Price",
+                "type": "number",
+                "required": false
+            },
+            "pending": {
+                "name": "Pending",
+                "type": "checkbox",
+                "required": false
+            },
+            "sold": {
+                "name": "Sold",
+                "type": "checkbox",
+                "required": false
+            }
+        }
+	}
+}
